@@ -184,3 +184,4 @@ cat <<MSG
     Backup   cd ${APP_DIR} && docker compose exec backup ls -la /app/backups
 
 MSG
+  
