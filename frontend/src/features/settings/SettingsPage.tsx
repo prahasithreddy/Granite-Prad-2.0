@@ -1,0 +1,20 @@
+import { useQuery } from '@tanstack/react-query';
+import { Database, LockKeyhole, Server, Sparkles } from 'lucide-react';
+import { Badge, EmptyState, PageHeading, Panel, Remote } from '../../components/ui';
+import { api } from '../../lib/api';
+import { dateTime } from '../../lib/format';
+import type { Audit } from '../../types';
+import { useAuth } from '../auth/context';
+import { useSettings } from './queries';
+
+export function SettingsPage() {
+  const { session } = useAuth();
+  const settings = useSettings();
+  return <><PageHeading eyebrow="WORKSPACE / SETTINGS" title="System & Workspace Settings" description="A transparent view of system configuration, AI models, and access controls." /><Remote query={settings}>{(data) => <><div className="settings-grid"><Panel title="System architecture" action={<Server size={21} className="muted" />}><dl className="settings-list"><div><dt>Application</dt><dd>React + FastAPI</dd></div><div><dt>Database</dt><dd><Database size={15} />{data.database}</dd></div><div><dt>Backend version</dt><dd>{data.version}</dd></div><div><dt>Deployment model</dt><dd>Dedicated Cloud Instance</dd></div></dl><p className="panel-note">Secure same-origin API with dedicated asynchronous discovery background workers.</p></Panel><Panel title="AI Gateway & Vectors" action={<Sparkles size={21} className="muted" />}><dl className="settings-list"><div><dt>AI Gateway</dt><dd><Badge tone={data.groq_enabled ? 'good' : 'neutral'}>{data.groq_enabled ? 'Active' : 'Disabled'}</Badge></dd></div><div><dt>Provider</dt><dd>{data.llm_provider || 'Not configured'}</dd></div><div><dt>Chat Model</dt><dd>{data.groq_model || 'Not configured'}</dd></div><div><dt>Vector Embed</dt><dd>{data.embedding_model || 'local-lexical'}</dd></div><div><dt>Output</dt><dd>Labelled interpretation only</dd></div></dl><p className="panel-note">AI notes utilize OpenRouter & NVIDIA Build with vector embeddings, semantic ranking, and automatic failover. API keys stay on the backend.</p></Panel></div><Panel title="Access & boundaries" action={<LockKeyhole size={20} className="muted" />}><div className="boundary-grid"><div><h3>Your access</h3><p className="capitalize">{session?.role}</p><p className="small muted">Admins and analysts can add and qualify records. Sales and viewers have read-only access. The API enforces strict permissions.</p></div><div><h3>Email outreach</h3><Badge tone={data.outreach_enabled ? 'good' : 'amber'}>{data.outreach_enabled ? 'Enabled' : 'Not configured'}</Badge><p className="small muted">{data.outreach_enabled ? 'Emails are sent from the platform through the configured SMTP mailbox, to one contact or to up to 25 selected buyers at once. Every send is logged on the buyer record.' : 'Set the SMTP password for the sending mailbox in backend/.env to send emails from the platform.'}</p></div><div><h3>Account management</h3><p className="small muted">Administrators manage accounts securely. Authentication uses encrypted session cookies and CSRF protection.</p></div></div></Panel></>}</Remote>{session?.role === 'admin' && <AuditLog />}</>;
+}
+
+
+function AuditLog() {
+  const query = useQuery({ queryKey: ['audit'], queryFn: ({ signal }) => api<Audit[]>('/audit', { signal }) });
+  return <Panel title="Audit trail" description="Administrator-only record of backend activity."><Remote query={query}>{(entries) => entries.length ? <div className="table-scroll" role="region" aria-label="Audit records" tabIndex={0}><table><caption className="sr-only">Audit trail</caption><thead><tr><th scope="col">Action</th><th scope="col">Entity</th><th scope="col">Actor</th><th scope="col">Time</th></tr></thead><tbody>{entries.map((entry) => <tr key={entry.id}><td>{entry.action}</td><td><span>{entry.entity_type}</span><p className="small muted break-word">{entry.entity_id}</p></td><td className="small break-word">{entry.actor_id}</td><td>{dateTime(entry.created_at)}</td></tr>)}</tbody></table></div> : <EmptyState title="No audit records returned">Backend activity will appear here when it is available.</EmptyState>}</Remote></Panel>;
+}

@@ -1,0 +1,1 @@
+"""Isolated test fixtures: never seed production with synthetic companies."""

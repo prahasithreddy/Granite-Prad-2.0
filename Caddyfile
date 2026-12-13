@@ -1,0 +1,27 @@
+{
+	# Caddy handles automatic HTTPS (Let's Encrypt) and HTTP -> HTTPS redirects.
+	email {$ACME_EMAIL:admin@example.com}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Uvicorn already sets security headers; Caddy only adds HSTS.
+	# No includeSubDomains: this host may be a subdomain of a domain that
+	# still serves other (non-HTTPS) hosts, and HSTS must not reach them.
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	reverse_proxy granite:8000 {
+		# The backend binds to the compose network only.
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Real-IP {remote_host}
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

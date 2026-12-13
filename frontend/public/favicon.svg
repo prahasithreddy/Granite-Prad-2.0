@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="g-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#183244" />
+      <stop offset="100%" stop-color="#0e1f2b" />
+    </linearGradient>
+    <linearGradient id="g-top" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fae3b4" />
+      <stop offset="100%" stop-color="#d4a352" />
+    </linearGradient>
+    <linearGradient id="g-mid" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#edd093" />
+      <stop offset="100%" stop-color="#bf8e3b" />
+    </linearGradient>
+    <linearGradient id="g-bot" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dfb46a" />
+      <stop offset="100%" stop-color="#9e7228" />
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.5" />
+    </filter>
+  </defs>
+
+  <!-- Container with subtle inner border -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#g-bg)" stroke="#dfb46a" stroke-opacity="0.45" stroke-width="1.8" />
+
+  <!-- Granite layered strata icon -->
+  <g filter="url(#shadow)">
+    <!-- Top slab (solid diamond face) -->
+    <polygon points="32,12 50,21 32,30 14,21" fill="url(#g-top)" stroke="#fcf2d9" stroke-width="1" stroke-linejoin="round" />
+    
+    <!-- Middle slab chevron -->
+    <path d="M14,29 L32,38 L50,29" fill="none" stroke="url(#g-mid)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- Bottom slab chevron -->
+    <path d="M14,38 L32,47 L50,38" fill="none" stroke="url(#g-bot)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>

@@ -1,0 +1,128 @@
+name: granite
+
+# Shared service definition. Every app service builds the same image and
+# mounts the same SQLite volume.
+x-app: &app
+  image: granite-buyer-intelligence:latest
+  build:
+    context: .
+    dockerfile: Dockerfile
+  restart: unless-stopped
+  environment: &app-env
+    PORT: "8000"
+    GRANITE_DATABASE_PATH: data/granite.sqlite3
+    # Browser origins and hostnames allowed by the origin/host guards.
+    # DOMAIN is the public hostname (e.g. granite.example.com).
+    GRANITE_ALLOWED_ORIGINS: >-
+      ["https://${DOMAIN:-localhost}","http://${DOMAIN:-localhost}","http://localhost","http://127.0.0.1"]
+    GRANITE_ALLOWED_HOSTS: >-
+      ["${DOMAIN:-localhost}","www.${DOMAIN:-localhost}","localhost","127.0.0.1"]
+    # true when Caddy terminates TLS in front of the app.
+    GRANITE_SECURE_COOKIES: "${GRANITE_SECURE_COOKIES:-true}"
+    GRANITE_DISCOVERY_ENABLED: "${GRANITE_DISCOVERY_ENABLED:-true}"
+    # Optional hosted AI. Leave blank for a fully functional no-AI workflow.
+    GROQ_API_KEY: "${GROQ_API_KEY:-}"
+    GROQ_MODEL: "${GROQ_MODEL:-}"
+    OPENROUTER_API_KEY: "${OPENROUTER_API_KEY:-}"
+    OPENROUTER_MODEL: "${OPENROUTER_MODEL:-}"
+    NVIDIA_API_KEY: "${NVIDIA_API_KEY:-}"
+  volumes:
+    - granite-data:/app/backend/data
+  logging: &app-logging
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  # One-shot: applies Alembic migrations and optionally creates the first
+  # admin account. Runs to completion before the app and worker start, so
+  # concurrent migrations can never race.
+  migrate:
+    <<: *app
+    command: ["migrate"]
+    restart: "no"
+    # One-shot container; the image healthcheck does not apply.
+    healthcheck:
+      disable: true
+    environment:
+      <<: *app-env
+      GRANITE_ADMIN_EMAIL: "${GRANITE_ADMIN_EMAIL:-}"
+      GRANITE_ADMIN_PASSWORD: "${GRANITE_ADMIN_PASSWORD:-}"
+
+  # FastAPI: serves the JSON API and the compiled React SPA on one origin.
+  granite:
+    <<: *app
+    command: ["web"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    # Bound to loopback on purpose: only Caddy reaches the backend.
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  # Durable job worker: product searches and automatic page collection.
+  # Without this service, discovery runs are queued but never executed.
+  worker:
+    <<: *app
+    command: ["worker"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    # The worker serves no HTTP; the image healthcheck would never pass.
+    healthcheck:
+      disable: true
+    # The worker is CPU/IO bound on outbound HTTP; keep it single-process.
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+
+  # Nightly consistent SQLite backup into the granite-backups volume.
+  backup:
+    <<: *app
+    command: ["/app/backup-loop.sh"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      disable: true
+    volumes:
+      - granite-data:/app/backend/data
+      - granite-backups:/app/backups
+    restart: unless-stopped
+
+  # Automatic HTTPS reverse proxy with Let's Encrypt certificates.
+  caddy:
+    image: caddy:2-alpine
+    container_name: granite-caddy
+    restart: unless-stopped
+    depends_on:
+      granite:
+        condition: service_started
+    environment:
+      DOMAIN: "${DOMAIN:-localhost}"
+      ACME_EMAIL: "${ACME_EMAIL:-admin@example.com}"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    logging: *app-logging
+
+volumes:
+  granite-data:
+    driver: local
+  granite-backups:
+    driver: local
+  caddy-data:
+  caddy-config:

@@ -1,0 +1,29 @@
+# Keep the build context small and never bake secrets into image layers.
+.git
+.gitignore
+.github
+
+# Python
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.ruff_cache
+**/.mypy_cache
+**/*.egg-info
+backend/.venv
+backend/data
+backend/.env
+backend/.DS_Store
+
+# Node
+frontend/node_modules
+frontend/dist
+frontend/.vite
+frontend/.DS_Store
+
+# Local runtime + docs artifacts
+.run
+scratch
+docs
+*.pdf
+*.docx

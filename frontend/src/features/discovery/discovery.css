@@ -1,0 +1,137 @@
+.discovery-keywords {
+  display: grid;
+  gap: 12px;
+}
+
+.discovery-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.discovery-markets {
+  min-width: 0;
+  margin: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.discovery-markets legend {
+  padding: 0 6px;
+  font-size: .8rem;
+  font-weight: 600;
+}
+
+.discovery-market-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.discovery-market {
+  flex: 1 1 220px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+
+.discovery-market:has(input:checked) {
+  background: #eef3ef;
+  border-color: #9ab5a6;
+}
+
+.discovery-market:has(input:disabled) {
+  background: var(--stone);
+  color: var(--muted);
+}
+
+.discovery-run-selected {
+  background: #eef3ef;
+}
+
+.discovery-search-progress {
+  display: grid;
+  gap: 10px;
+  font-size: .85rem;
+}
+
+.discovery-search-progress progress {
+  width: 100%;
+  height: 10px;
+  accent-color: #497462;
+}
+
+.discovery-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.discovery-metrics > div {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fafbf8;
+}
+
+.discovery-metrics dt {
+  color: var(--muted);
+  font-size: .75rem;
+}
+
+.discovery-metrics dd {
+  margin: 7px 0 0;
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.discovery-query-list,
+.discovery-candidates {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.discovery-query-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: .8rem;
+  overflow-wrap: anywhere;
+}
+
+.discovery-query-list .badge {
+  flex-shrink: 0;
+}
+
+.discovery-candidate {
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+}
+
+.discovery-candidate + .discovery-candidate {
+  border-top: 1px solid var(--line);
+}
+
+.discovery-candidate h3 {
+  min-width: 0;
+}
+
+.discovery-reason {
+  padding: 12px 14px;
+  background: var(--stone);
+  border-left: 3px solid #b6bbae;
+  border-radius: 0 6px 6px 0;
+}
+
+@media (max-width: 480px) {
+  .discovery-candidate { padding: 20px 17px; }
+  .discovery-markets { padding: 12px; }
+}
